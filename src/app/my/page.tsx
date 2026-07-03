@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -29,6 +29,7 @@ export default function MyPromptsPage() {
   const [selectedPrompt, setSelectedPrompt] = useState<MockPrompt | null>(null);
   const [editingPrompt, setEditingPrompt] = useState<MockPrompt | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<string[]>(
     mockFavorites.filter((favorite) => favorite.userId === currentUserId).map((favorite) => favorite.promptId),
   );
@@ -41,6 +42,11 @@ export default function MyPromptsPage() {
     return mockPrompts.filter((prompt) => favoriteIds.includes(prompt.id));
   }, [activeTab, favoriteIds]);
 
+  function showToast(message: string) {
+    setToastMessage(message);
+    window.setTimeout(() => setToastMessage(null), 1600);
+  }
+
   function toggleFavorite(promptId: string) {
     setFavoriteIds((current) => {
       const exists = current.includes(promptId);
@@ -48,6 +54,7 @@ export default function MyPromptsPage() {
         ...counts,
         [promptId]: Math.max(0, (counts[promptId] ?? 0) + (exists ? -1 : 1)),
       }));
+      showToast(exists ? "已取消收藏" : "已收藏");
       return exists ? current.filter((id) => id !== promptId) : [...current, promptId];
     });
   }
@@ -55,32 +62,37 @@ export default function MyPromptsPage() {
   async function copyPrompt(prompt: MockPrompt) {
     try {
       await navigator.clipboard?.writeText(prompt.content);
-    } catch {}
+    } catch {
+      // Local prototype feedback still works if clipboard access is unavailable.
+    }
     setCopiedId(prompt.id);
+    showToast("已复制提示词");
     window.setTimeout(() => setCopiedId(null), 1300);
   }
 
   return (
     <main className="min-h-screen">
-      <div className="cyber-grid pointer-events-none fixed inset-x-0 top-0 h-96" />
       <AppHeader />
 
-      <section className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/" className="inline-flex h-10 w-fit items-center gap-2 rounded border border-white/10 bg-white/[0.05] px-3 text-sm text-white/75 transition hover:border-cyanfire/40 hover:text-cyanfire">
+      <section className="relative mx-auto max-w-[1500px] px-4 pb-12 pt-7 sm:px-6 lg:px-8">
+        <div className="reveal-up reveal-delay-1 relative mb-8 flex flex-col items-center gap-4 sm:min-h-11">
+          <Link
+            href="/"
+            className="spring-button inline-flex h-11 w-fit items-center gap-2 rounded-full bg-white/[0.07] px-4 text-sm text-white/70 hover:bg-white/[0.13] hover:text-white sm:absolute sm:left-0 sm:top-0"
+          >
             <ArrowLeft size={16} aria-hidden="true" />
             返回主页
           </Link>
-          <div className="glass-panel inline-flex rounded p-1">
+          <div className="inline-flex w-fit rounded-full bg-white/[0.07] p-1">
             <button
               onClick={() => setActiveTab("published")}
-              className={`h-10 rounded px-4 text-sm transition ${activeTab === "published" ? "bg-cyanfire text-black" : "text-white/70 hover:text-white"}`}
+              className={`spring-button h-10 rounded-full px-5 text-sm transition ${activeTab === "published" ? "cta-gradient" : "text-white/62 hover:text-white"}`}
             >
               我发布的
             </button>
             <button
               onClick={() => setActiveTab("favorites")}
-              className={`h-10 rounded px-4 text-sm transition ${activeTab === "favorites" ? "bg-cyanfire text-black" : "text-white/70 hover:text-white"}`}
+              className={`spring-button h-10 rounded-full px-5 text-sm transition ${activeTab === "favorites" ? "cta-gradient" : "text-white/62 hover:text-white"}`}
             >
               我收藏的
             </button>
@@ -88,7 +100,7 @@ export default function MyPromptsPage() {
         </div>
 
         {prompts.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="reveal-up reveal-delay-2 columns-1 gap-5 sm:columns-2 lg:columns-3 2xl:columns-4">
             {prompts.map((prompt) => (
               <PromptCard
                 key={prompt.id}
@@ -106,14 +118,13 @@ export default function MyPromptsPage() {
             ))}
           </div>
         ) : (
-          <div className="glass-panel rounded p-10 text-center text-white/60">这里暂时没有内容。</div>
+          <div className="glass-panel reveal-up reveal-delay-2 rounded-[30px] p-10 text-center text-white/62">这里暂时没有内容。</div>
         )}
       </section>
 
       {editingPrompt ? (
         <CreatePromptModal
           title="编辑提示词"
-          eyebrow="EDIT PROMPT"
           submitLabel="保存修改"
           initialTheme={editingPrompt.theme}
           initialContent={editingPrompt.content}
@@ -133,6 +144,12 @@ export default function MyPromptsPage() {
           onToggleFavorite={() => toggleFavorite(selectedPrompt.id)}
         />
       ) : null}
+      {toastMessage ? (
+        <div className="fixed bottom-6 left-1/2 z-[130] -translate-x-1/2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black shadow-[0_18px_55px_rgba(66,232,255,0.26)]">
+          {toastMessage}
+        </div>
+      ) : null}
     </main>
   );
 }
+
