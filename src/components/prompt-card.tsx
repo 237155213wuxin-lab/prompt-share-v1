@@ -1,9 +1,9 @@
-﻿import { Copy, Heart, Pencil } from "lucide-react";
-import type { MockPrompt, MockUser } from "@/lib/mock-data";
+import { Copy, Heart, Pencil, Trash2 } from "lucide-react";
+import type { AppUser, PromptListItem } from "@/lib/types";
 
 type PromptCardProps = {
-  prompt: MockPrompt;
-  author?: MockUser;
+  prompt: PromptListItem;
+  author?: AppUser;
   favoriteCount: number;
   isFavorited: boolean;
   copied: boolean;
@@ -12,6 +12,7 @@ type PromptCardProps = {
   onCopy: () => void;
   onToggleFavorite: () => void;
   onEdit?: () => void;
+  onDelete?: () => void;
 };
 
 const aspectClasses = ["aspect-[4/5]", "aspect-[1/1]", "aspect-[3/4]", "aspect-[5/6]", "aspect-[4/6]"];
@@ -21,8 +22,8 @@ function getAspect(id: string) {
   return aspectClasses[last % aspectClasses.length];
 }
 
-function getUserLabel(author?: MockUser) {
-  return author?.username ? `@${author.username}` : "@unknown";
+function getUserLabel(author?: AppUser) {
+  return author?.nickname ? `@${author.nickname}` : "@unknown";
 }
 
 export function PromptCard({
@@ -36,6 +37,7 @@ export function PromptCard({
   onCopy,
   onToggleFavorite,
   onEdit,
+  onDelete,
 }: PromptCardProps) {
   const userLabel = getUserLabel(author);
 
@@ -64,10 +66,15 @@ export function PromptCard({
 
         <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-white/8 pt-4 text-xs text-white/46">
           {canEdit ? (
-            <button className="spring-button inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-white/72 backdrop-blur-md group-hover:bg-white group-hover:text-black hover:bg-white hover:text-black" onClick={onEdit} title="编辑提示词">
-              <Pencil size={15} aria-hidden="true" />
-              <span>编辑</span>
-            </button>
+            <>
+              <button className="spring-button inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.08] px-3 text-white/72 backdrop-blur-md group-hover:bg-white group-hover:text-black hover:bg-white hover:text-black" onClick={onEdit} title="编辑提示词">
+                <Pencil size={15} aria-hidden="true" />
+                <span>编辑</span>
+              </button>
+              <button className="spring-button inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08] text-white/72 backdrop-blur-md group-hover:bg-white group-hover:text-black hover:bg-white hover:text-black" onClick={onDelete} title="删除提示词" aria-label="删除提示词">
+                <Trash2 size={15} aria-hidden="true" />
+              </button>
+            </>
           ) : null}
           <button className="spring-button inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08] text-white/72 backdrop-blur-md group-hover:bg-white group-hover:text-black hover:bg-white hover:text-black" onClick={onCopy} title="复制提示词正文" aria-label="复制提示词正文">
             <Copy size={15} aria-hidden="true" />
@@ -87,6 +94,3 @@ export function PromptCard({
     </article>
   );
 }
-
-
-

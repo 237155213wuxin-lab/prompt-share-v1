@@ -1,3 +1,4 @@
+.next-build/
 .next/
 node_modules/
 .pnpm-store/
@@ -9,3 +10,6 @@ dist/
 *.log
 .pnpm-store-*/
 *.tsbuildinfo
+data/app.json
+public/uploads/*
+!public/uploads/.gitkeep
