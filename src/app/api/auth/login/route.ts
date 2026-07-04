@@ -1,4 +1,4 @@
-﻿import { cookies } from "next/headers";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { jsonError, serializeUser } from "@/lib/api";
 import { createSession, getUserByUsername, verifyPassword } from "@/lib/db";
@@ -12,10 +12,10 @@ export async function POST(request: Request) {
 
   if (!username || !password) return jsonError("请输入账号和密码");
 
-  const user = getUserByUsername(username);
+  const user = await getUserByUsername(username);
   if (!user || !verifyPassword(password, user.passwordHash)) return jsonError("账号或密码不正确", 401);
 
-  const token = createSession(user.id);
+  const token = await createSession(user.id);
   const cookieStore = await cookies();
   cookieStore.set("session", token, {
     httpOnly: true,

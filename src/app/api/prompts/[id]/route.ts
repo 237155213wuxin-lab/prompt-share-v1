@@ -9,14 +9,14 @@ type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
   const cookieStore = await cookies();
-  const user = getUserBySession(cookieStore.get("session")?.value);
+  const user = await getUserBySession(cookieStore.get("session")?.value);
   if (!user) return jsonError("未登录", 401);
 
   const { id } = await context.params;
   const body = await request.json().catch(() => ({}));
 
   try {
-    const prompt = updatePrompt({
+    const prompt = await updatePrompt({
       id,
       theme: String(body.theme ?? ""),
       content: String(body.content ?? ""),
@@ -38,13 +38,13 @@ export async function PUT(request: Request, context: RouteContext) {
 
 export async function DELETE(_request: Request, context: RouteContext) {
   const cookieStore = await cookies();
-  const user = getUserBySession(cookieStore.get("session")?.value);
+  const user = await getUserBySession(cookieStore.get("session")?.value);
   if (!user) return jsonError("未登录", 401);
 
   const { id } = await context.params;
 
   try {
-    deletePrompt(id, user.id);
+    await deletePrompt(id, user.id);
     return NextResponse.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "删除失败";

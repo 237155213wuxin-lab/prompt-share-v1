@@ -1,4 +1,4 @@
-﻿import { cookies } from "next/headers";
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { jsonError, serializeUser } from "@/lib/api";
 import { createSession, createUser } from "@/lib/db";
@@ -12,8 +12,8 @@ export async function POST(request: Request) {
   const password = String(body?.password ?? "");
 
   try {
-    const user = createUser(username, nickname, password);
-    const token = createSession(user.id);
+    const user = await createUser(username, nickname, password);
+    const token = await createSession(user.id);
     const cookieStore = await cookies();
     cookieStore.set("session", token, {
       httpOnly: true,
